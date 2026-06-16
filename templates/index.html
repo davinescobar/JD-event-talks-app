@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <div class="header-content">
+                <h1><i class="fa-solid fa-database"></i> BigQuery Updates</h1>
+                <p>Stay informed with the latest release notes.</p>
+            </div>
+            <button id="refresh-btn" class="refresh-btn" aria-label="Refresh Notes">
+                <i class="fa-solid fa-rotate-right spinner-icon"></i>
+                <span class="btn-text">Refresh</span>
+            </button>
+        </header>
+
+        <main id="notes-container" class="notes-container">
+            <!-- Notes will be injected here -->
+            <div class="loading-state">
+                <div class="loader"></div>
+                <p>Fetching the latest updates...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
