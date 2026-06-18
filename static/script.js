@@ -1,6 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     const refreshBtn = document.getElementById('refresh-btn');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
     const notesContainer = document.getElementById('notes-container');
+    let currentNotes = [];
 
     // Fetch initial notes
     fetchNotes();
@@ -9,6 +11,38 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshBtn.addEventListener('click', () => {
         fetchNotes();
     });
+
+    // Setup Export CSV button
+    exportCsvBtn.addEventListener('click', () => {
+        exportToCSV();
+    });
+
+    function exportToCSV() {
+        if (!currentNotes || currentNotes.length === 0) {
+            alert('No notes available to export.');
+            return;
+        }
+
+        // CSV Header
+        let csvContent = "data:text/csv;charset=utf-8,Title,Date,Link\n";
+
+        currentNotes.forEach(note => {
+            // Clean titles and formats for CSV
+            const title = note.title.replace(/"/g, '""');
+            const date = new Date(note.published).toISOString().split('T')[0];
+            const link = note.link;
+            
+            csvContent += `"${title}","${date}","${link}"\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "bigquery_release_notes.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
 
     async function fetchNotes() {
         // Set loading state
@@ -30,7 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = await response.json();
 
             if (data.status === 'success') {
-                renderNotes(data.data);
+                currentNotes = data.data;
+                renderNotes(currentNotes);
             } else {
                 throw new Error(data.message);
             }
@@ -97,7 +132,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="note-content">
                     ${note.content}
                 </div>
-                <div class="note-actions">
+                <div class="note-actions" style="display: flex; gap: 1rem;">
+                    <button class="copy-btn" aria-label="Copy to clipboard" data-index="${index}">
+                        <i class="fa-regular fa-copy"></i> Copy Note
+                    </button>
                     <a href="${twitterIntentUrl}" target="_blank" class="tweet-btn" aria-label="Tweet this update">
                         <i class="fa-brands fa-twitter"></i> Tweet Update
                     </a>
@@ -105,6 +143,36 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             notesContainer.appendChild(card);
+        });
+
+        // Add event listeners to copy buttons
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const index = e.currentTarget.getAttribute('data-index');
+                const note = notes[index];
+                
+                // Extract plain text from HTML content
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = note.content;
+                const plainContent = tempDiv.textContent || tempDiv.innerText || "";
+                
+                const copyText = `${note.title}\nLink: ${note.link}\n\n${plainContent}`;
+                
+                navigator.clipboard.writeText(copyText).then(() => {
+                    const originalHTML = e.currentTarget.innerHTML;
+                    e.currentTarget.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                    e.currentTarget.style.backgroundColor = '#10b981'; // Green
+                    e.currentTarget.style.borderColor = '#10b981';
+                    
+                    setTimeout(() => {
+                        e.currentTarget.innerHTML = originalHTML;
+                        e.currentTarget.style.backgroundColor = '';
+                        e.currentTarget.style.borderColor = '';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+            });
         });
     }
 });

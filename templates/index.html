@@ -15,10 +15,16 @@
                 <h1><i class="fa-solid fa-database"></i> BigQuery Updates</h1>
                 <p>Stay informed with the latest release notes.</p>
             </div>
-            <button id="refresh-btn" class="refresh-btn" aria-label="Refresh Notes">
-                <i class="fa-solid fa-rotate-right spinner-icon"></i>
-                <span class="btn-text">Refresh</span>
-            </button>
+            <div class="header-actions" style="display: flex; gap: 1rem;">
+                <button id="export-csv-btn" class="export-btn" aria-label="Export to CSV">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="btn-text">Export CSV</span>
+                </button>
+                <button id="refresh-btn" class="refresh-btn" aria-label="Refresh Notes">
+                    <i class="fa-solid fa-rotate-right spinner-icon"></i>
+                    <span class="btn-text">Refresh</span>
+                </button>
+            </div>
         </header>
 
         <main id="notes-container" class="notes-container">
